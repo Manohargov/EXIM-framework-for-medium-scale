@@ -22,6 +22,7 @@
 ## Table of contents
 
 - [What this is](#what-this-is)
+- [Version 2 — LangGraph framework](#version-2--langgraph-framework)
 - [Feature highlights](#feature-highlights)
 - [Quick start](#quick-start)
 - [Application tour](#application-tour)
@@ -65,7 +66,29 @@ optional FastAPI service all share the same `EcomopsSystem` composition root.
 | **Multi-role** | MD, Supervisor, Staff and Accountant see different workspaces and actions |
 | **Human control** | Every side effect starts as `ActionProposed` and waits for approval |
 | **Runnable anywhere** | Local Streamlit server, Docker container, or FastAPI service |
+| **Clean operations UI** | Light, flat, sans-serif console with role-based workspaces and a compact KPI rail |
 | **Extensible** | Add an event, rule, agent, channel or theme without touching the domain core |
+
+---
+
+## Version 2 — LangGraph framework
+
+A **parallel v2** lives in `src/ecomops_v2/`. It keeps the same domain (LLM rules,
+catalogue, document extraction/fill, auth) but replaces the hand-written event-bus
+orchestration with LangGraph `StateGraph`s: typed state, conditional edges, loops,
+`interrupt()`-based human approvals and a checkpointer.
+
+The original v1 code is untouched — both versions coexist and all tests pass.
+
+```bash
+.venv/bin/python -m ecomops_v2.cli demo --auto       # whole app on auto-approve
+.venv/bin/python -m ecomops_v2.cli customer --no-auto # pause at every approval gate
+.venv/bin/python -m pytest -q tests/test_v2.py
+```
+
+Start with [`src/ecomops_v2/README.md`](src/ecomops_v2/README.md): it explains
+state → graph → interrupt → checkpoint using this codebase, and maps every v1
+concept to its v2 equivalent.
 
 ---
 
@@ -78,7 +101,7 @@ optional FastAPI service all share the same `EcomopsSystem` composition root.
 | **Tasks** | Extract actionable items from IMAP mail and customer forms into a per-user task board |
 | **Documents** | Upload PDF/PNG/JPEG; classify, extract fields, resolve, fill and download |
 | **Creatives** | Clearance posters and transit notices rendered with Pillow; web image search |
-| **Themes** | Six four-hue palettes: 3 frosted-glass and 3 flat; Soft/Crisp contrast |
+| **Themes** | Six light four-hue palettes: 3 subtly tinted and 3 flat; Soft/Crisp contrast |
 | **Assistant** | Role-aware Q&A with deterministic fallback and optional local LLM |
 | **AI connector** | Off / OpenAI-compatible endpoint / GGUF via llama-server, with number grounding |
 | **Integration** | CLI, FastAPI control plane, JSONL journal, Prometheus metrics |
@@ -131,9 +154,11 @@ curl http://localhost:8501/_stcore/health   # -> ok
 
 ![Workspace screenshot](docs/user-guide/screenshots/12-approvals.jpeg)
 
-The top-right icon rail is the primary navigation. Hover an icon to see its name; the
-active icon is filled with the current theme accent. The Theme pill sits beside it.
-The sidebar holds the Assistant, Configuration, About and Sign out.
+The console uses a light, flat enterprise layout: white surfaces, a single restrained
+accent and system sans-serif type. The top-right icon rail is the primary navigation —
+hover an icon to see its name; the active icon is filled with the current theme accent.
+The Theme pill sits beside it. The sidebar holds the Assistant, Configuration, About
+and Sign out.
 
 | Workspace | What it does |
 |---|---|
@@ -457,16 +482,17 @@ can enable **All assignees**.
 
 ## Theme system
 
-`theme.py` defines six palettes, each with four distinct hues:
+`theme.py` defines six light enterprise palettes, each with four distinct hues:
 
 | Material | Themes |
 |---|---|
-| **Glass** | Obsidian Gold (default), Midnight Sapphire, Emerald Ledger |
+| **Glass** | Slate & Blue (default), Sapphire Blue, Emerald Ledger |
 | **Flat** | Terracotta Atelier, Rose Quartz, Graphite & Silver |
 
-Each theme exposes surface, text, accent and glass tokens as CSS variables injected after
-the base stylesheet. Soft and Crisp contrast levels are available in the picker. Switching
-themes never rebuilds widgets; posters and domain output keep their own branded palettes.
+Each theme exposes surface, text, accent and material tokens as CSS variables injected
+after the base stylesheet. The default is Slate & Blue; the three glass skins carry only
+a faint tint. Soft and Crisp contrast levels are available in the picker. Switching themes
+never rebuilds widgets; posters and domain output keep their own branded palettes.
 
 ![Glass theme](docs/user-guide/screenshots/03-theme-glass.jpeg)
 ![Flat theme](docs/user-guide/screenshots/04-theme-flat.jpeg)
