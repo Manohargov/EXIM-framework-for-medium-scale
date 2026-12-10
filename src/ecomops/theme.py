@@ -1,9 +1,10 @@
 """Colour themes for the console.
 
-The app's voice is editorial: serif display type, obsidian surfaces, one accent.
-This module keeps that grammar and swaps the paint — six palettes, each with
-four distinct hues (never a monochrome accent) plus the neutral surfaces. The
-variables are consumed by the base stylesheet in ``app.py``.
+The app's voice is a clean enterprise dashboard: light neutral surfaces, a
+single restrained accent and sans-serif type. This module keeps that grammar
+and swaps the paint — six palettes, each with four distinct hues plus the
+neutral surfaces. The variables are consumed by the base stylesheet in
+``app.py``.
 
 Every theme is a flat mapping of CSS custom properties, so switching is one
 ``<style>`` block: no widget rebuild, no rerun of the domain system, and the
@@ -85,24 +86,24 @@ class Theme:
             body += (
                 "        --msm-app-bg:\n"
                 "          radial-gradient(760px 540px at 4% -8%,\n"
-                "            color-mix(in srgb, var(--msm-accent-2) 30%, transparent), transparent 64%),\n"
+                "            color-mix(in srgb, var(--msm-accent-2) 9%, transparent), transparent 64%),\n"
                 "          radial-gradient(880px 640px at 106% 4%,\n"
-                "            color-mix(in srgb, var(--msm-accent-4) 26%, transparent), transparent 66%),\n"
+                "            color-mix(in srgb, var(--msm-accent-4) 8%, transparent), transparent 66%),\n"
                 "          radial-gradient(720px 560px at 52% 114%,\n"
-                "            color-mix(in srgb, var(--msm-accent-3) 22%, transparent), transparent 68%),\n"
+                "            color-mix(in srgb, var(--msm-accent-3) 7%, transparent), transparent 68%),\n"
                 "          radial-gradient(1100px 520px at 12% -12%, var(--msm-glow) 0%, var(--msm-ink) 58%)\n"
                 "          fixed, var(--msm-ink);\n"
-                "        --msm-glass:color-mix(in srgb, var(--msm-surface) 58%, transparent);\n"
-                "        --msm-glass-strong:color-mix(in srgb, var(--msm-surface) 82%, transparent);\n"
-                "        --msm-glass-soft:color-mix(in srgb, var(--msm-ivory) 6%, transparent);\n"
-                "        --msm-glass-hi:color-mix(in srgb, var(--msm-ivory) 12%, transparent);\n"
-                "        --msm-glass-border:color-mix(in srgb, var(--msm-ivory) 17%, transparent);\n"
-                "        --msm-blur:blur(20px) saturate(150%);\n"
-                "        --msm-blur-strong:blur(26px) saturate(160%);\n"
-                "        --msm-blur-mid:blur(16px) saturate(140%);\n"
-                "        --msm-blur-soft:blur(12px);\n"
-                "        --msm-blur-hair:blur(10px);\n"
-                "        --msm-shadow:0 24px 70px rgba(0,0,0,.42);\n"
+                "        --msm-glass:color-mix(in srgb, var(--msm-surface) 88%, transparent);\n"
+                "        --msm-glass-strong:color-mix(in srgb, var(--msm-surface) 96%, transparent);\n"
+                "        --msm-glass-soft:color-mix(in srgb, var(--msm-ivory) 3%, transparent);\n"
+                "        --msm-glass-hi:color-mix(in srgb, var(--msm-ivory) 5%, transparent);\n"
+                "        --msm-glass-border:color-mix(in srgb, var(--msm-ivory) 10%, transparent);\n"
+                "        --msm-blur:blur(12px);\n"
+                "        --msm-blur-strong:blur(16px);\n"
+                "        --msm-blur-mid:blur(8px);\n"
+                "        --msm-blur-soft:blur(6px);\n"
+                "        --msm-blur-hair:blur(4px);\n"
+                "        --msm-shadow:0 6px 20px rgba(15,23,42,.08);\n"
             )
         else:
             body += (
@@ -117,7 +118,7 @@ class Theme:
                 "        --msm-blur-mid:none;\n"
                 "        --msm-blur-soft:none;\n"
                 "        --msm-blur-hair:none;\n"
-                "        --msm-shadow:0 10px 28px rgba(0,0,0,.28);\n"
+                "        --msm-shadow:0 1px 3px rgba(15,23,42,.07);\n"
             )
         return "      :root {\n" + body + "      }\n"
 
@@ -162,78 +163,81 @@ class Theme:
         )
 
 
+# Light enterprise palettes. The neutral surfaces are shared; each skin swaps a
+# restrained accent and a barely-there page tint, so switching themes never
+# changes the density or rhythm of the console.
 THEMES: dict[str, Theme] = {
     "obsidian": Theme(
         key="obsidian",
-        label="Obsidian Gold",
-        blurb="The house default: black lacquer, champagne accent.",
-        ink="#0b0b0d", surface="#141417", panel="#0e0e10", field="#141417",
-        glow="#1c1811", ivory="#f2efe8", muted="#9a968c", dim="#8f8b81",
-        faint="#6f6b63", soft="#bdb8ac", gold="#c8a96a", gold_bright="#d9bd82",
-        gold_rgb="200,169,106", on_accent="#0b0b0d",
-        accent_2="#74c2a0", accent_3="#e2706b", accent_4="#8fa8e0",
-        line="rgba(242,239,232,.12)", tint_soft="rgba(255,255,255,.018)",
-        tint_mid="rgba(255,255,255,.03)", tint_strong="rgba(255,255,255,.045)",
+        label="Slate & Blue",
+        blurb="Clean slate canvas, confident blue accent.",
+        ink="#f6f8fb", surface="#ffffff", panel="#ffffff", field="#ffffff",
+        glow="#eef2ff", ivory="#0f172a", muted="#475569", dim="#64748b",
+        faint="#6b7688", soft="#334155", gold="#1e40af", gold_bright="#2563eb",
+        gold_rgb="30,64,175", on_accent="#ffffff",
+        accent_2="#0f766e", accent_3="#b45309", accent_4="#6d28d9",
+        line="rgba(15,23,42,.10)", tint_soft="rgba(15,23,42,.02)",
+        tint_mid="rgba(15,23,42,.035)", tint_strong="rgba(15,23,42,.05)",
     ),
     "sapphire": Theme(
         key="sapphire",
-        label="Midnight Sapphire",
-        blurb="Ink-blue surfaces with an ice-blue accent.",
-        ink="#070b14", surface="#101828", panel="#0a1020", field="#101828",
-        glow="#152340", ivory="#eef2fb", muted="#9aabc7", dim="#8d9db8",
-        faint="#67748b", soft="#b8c4da", gold="#8fb6e8", gold_bright="#a9c8f2",
-        gold_rgb="143,182,232", on_accent="#06101f",
-        accent_2="#a78ee8", accent_3="#5ec9c0", accent_4="#e8b96a",
-        line="rgba(238,242,251,.13)", tint_soft="rgba(255,255,255,.020)",
-        tint_mid="rgba(255,255,255,.034)", tint_strong="rgba(255,255,255,.05)",
+        label="Sapphire Blue",
+        blurb="Cool neutral canvas with an indigo accent.",
+        ink="#f6f8fb", surface="#ffffff", panel="#ffffff", field="#ffffff",
+        glow="#eef4ff", ivory="#0f172a", muted="#475569", dim="#64748b",
+        faint="#6b7688", soft="#334155", gold="#1e3a8a", gold_bright="#2563eb",
+        gold_rgb="30,58,138", on_accent="#ffffff",
+        accent_2="#0369a1", accent_3="#7c3aed", accent_4="#b45309",
+        line="rgba(15,23,42,.10)", tint_soft="rgba(15,23,42,.02)",
+        tint_mid="rgba(15,23,42,.035)", tint_strong="rgba(15,23,42,.05)",
     ),
     "emerald": Theme(
         key="emerald",
         label="Emerald Ledger",
-        blurb="Deep green glass with a mint accent.",
-        ink="#07100c", surface="#0f1a15", panel="#0a1410", field="#0f1a15",
-        glow="#122a20", ivory="#eef4ee", muted="#9bb3a4", dim="#8da595",
-        faint="#67796d", soft="#bacbbe", gold="#9fd4a5", gold_bright="#b9e4be",
-        gold_rgb="159,212,165", on_accent="#04120a",
-        accent_2="#e3c46a", accent_3="#7fb8dd", accent_4="#e39a7c",
-        line="rgba(238,244,238,.13)", tint_soft="rgba(255,255,255,.020)",
-        tint_mid="rgba(255,255,255,.034)", tint_strong="rgba(255,255,255,.05)",
+        blurb="Neutral canvas with a deep green accent.",
+        ink="#f6f8fb", surface="#ffffff", panel="#ffffff", field="#ffffff",
+        glow="#ecfdf5", ivory="#0f172a", muted="#475569", dim="#64748b",
+        faint="#6b7688", soft="#334155", gold="#065f46", gold_bright="#047857",
+        gold_rgb="6,95,70", on_accent="#ffffff",
+        accent_2="#1d4ed8", accent_3="#b45309", accent_4="#6d28d9",
+        line="rgba(15,23,42,.10)", tint_soft="rgba(15,23,42,.02)",
+        tint_mid="rgba(15,23,42,.035)", tint_strong="rgba(15,23,42,.05)",
     ),
     "terracotta": Theme(
         key="terracotta",
         label="Terracotta Atelier",
-        blurb="Burnt earth surfaces, copper accent.",
-        ink="#120c08", surface="#1d1510", panel="#150f0a", field="#1d1510",
-        glow="#2c1a10", ivory="#f7ede3", muted="#b6a08d", dim="#a9927f",
-        faint="#826c5b", soft="#d2bcaa", gold="#e0a06a", gold_bright="#f0b884",
-        gold_rgb="224,160,106", on_accent="#1a0e05",
-        accent_2="#d97757", accent_3="#b3bd72", accent_4="#8fa9c9",
-        line="rgba(247,237,227,.13)", tint_soft="rgba(255,255,255,.020)",
-        tint_mid="rgba(255,255,255,.034)", tint_strong="rgba(255,255,255,.05)",
+        blurb="Warm neutral canvas, burnt-orange accent.",
+        ink="#f8f7f5", surface="#ffffff", panel="#ffffff", field="#ffffff",
+        glow="#fff7ed", ivory="#1c1917", muted="#57534e", dim="#78716c",
+        faint="#7c756e", soft="#44403c", gold="#9a3412", gold_bright="#c2410c",
+        gold_rgb="154,52,18", on_accent="#ffffff",
+        accent_2="#0f766e", accent_3="#1e40af", accent_4="#7c3aed",
+        line="rgba(28,25,23,.10)", tint_soft="rgba(28,25,23,.02)",
+        tint_mid="rgba(28,25,23,.035)", tint_strong="rgba(28,25,23,.05)",
     ),
     "rose": Theme(
         key="rose",
         label="Rose Quartz",
-        blurb="Plum lacquer with a rose-gold accent.",
-        ink="#120a10", surface="#1d1219", panel="#150d12", field="#1d1219",
-        glow="#2b1520", ivory="#f8eef4", muted="#bb9fae", dim="#ad92a1",
-        faint="#846775", soft="#d6bccb", gold="#e0a3b8", gold_bright="#f0bccd",
-        gold_rgb="224,163,184", on_accent="#1a0812",
-        accent_2="#b9a3e0", accent_3="#efb98c", accent_4="#8fc4c0",
-        line="rgba(248,238,244,.13)", tint_soft="rgba(255,255,255,.020)",
-        tint_mid="rgba(255,255,255,.034)", tint_strong="rgba(255,255,255,.05)",
+        blurb="Neutral canvas with a raspberry accent.",
+        ink="#faf7f9", surface="#ffffff", panel="#ffffff", field="#ffffff",
+        glow="#fff1f5", ivory="#1c1917", muted="#57534e", dim="#78716c",
+        faint="#7c756e", soft="#44403c", gold="#9d174d", gold_bright="#be185d",
+        gold_rgb="157,23,77", on_accent="#ffffff",
+        accent_2="#6d28d9", accent_3="#0f766e", accent_4="#b45309",
+        line="rgba(28,25,23,.10)", tint_soft="rgba(28,25,23,.02)",
+        tint_mid="rgba(28,25,23,.035)", tint_strong="rgba(28,25,23,.05)",
     ),
     "graphite": Theme(
         key="graphite",
         label="Graphite & Silver",
-        blurb="Neutral charcoal with a cool silver accent.",
-        ink="#0b0c0e", surface="#15171a", panel="#0f1113", field="#15171a",
-        glow="#1c2024", ivory="#f1f2f4", muted="#a3a8b0", dim="#969ba3",
-        faint="#6d727a", soft="#c2c6cc", gold="#c9cfd6", gold_bright="#dfe4ea",
-        gold_rgb="201,207,214", on_accent="#0b0c0e",
-        accent_2="#8fbdd6", accent_3="#d9b06a", accent_4="#9fc4a8",
-        line="rgba(241,242,244,.12)", tint_soft="rgba(255,255,255,.018)",
-        tint_mid="rgba(255,255,255,.03)", tint_strong="rgba(255,255,255,.045)",
+        blurb="Neutral canvas with a quiet slate accent.",
+        ink="#f7f8fa", surface="#ffffff", panel="#ffffff", field="#ffffff",
+        glow="#f1f5f9", ivory="#0f172a", muted="#475569", dim="#64748b",
+        faint="#6b7688", soft="#334155", gold="#334155", gold_bright="#475569",
+        gold_rgb="51,65,85", on_accent="#ffffff",
+        accent_2="#1e40af", accent_3="#0f766e", accent_4="#b45309",
+        line="rgba(15,23,42,.10)", tint_soft="rgba(15,23,42,.02)",
+        tint_mid="rgba(15,23,42,.035)", tint_strong="rgba(15,23,42,.05)",
     ),
 }
 

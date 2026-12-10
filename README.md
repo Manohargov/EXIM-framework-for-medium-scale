@@ -9,7 +9,7 @@
 [![Python](https://img.shields.io/badge/python-3.14-3776ab.svg)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/streamlit-1.67-ff4b4b.svg)](https://streamlit.io/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-optional-009688.svg)](#cli-and-http-api)
-[![Tests](https://img.shields.io/badge/tests-293%20passed-2ea44f.svg)](#testing)
+[![Tests](https://img.shields.io/badge/tests-302%20passed-2ea44f.svg)](#testing)
 [![Lint](https://img.shields.io/badge/ruff-clean-2ea44f.svg)](#testing)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](#license)
 [![Docs](https://img.shields.io/badge/docs-3%20PDFs-orange.svg)](#documentation)
@@ -66,6 +66,7 @@ optional FastAPI service all share the same `EcomopsSystem` composition root.
 | **Multi-role** | MD, Supervisor, Staff and Accountant see different workspaces and actions |
 | **Human control** | Every side effect starts as `ActionProposed` and waits for approval |
 | **Runnable anywhere** | Local Streamlit server, Docker container, or FastAPI service |
+| **Clean operations UI** | Light, flat, sans-serif console with role-based workspaces and a compact KPI rail |
 | **Extensible** | Add an event, rule, agent, channel or theme without touching the domain core |
 
 ---
@@ -100,7 +101,7 @@ concept to its v2 equivalent.
 | **Tasks** | Extract actionable items from IMAP mail and customer forms into a per-user task board |
 | **Documents** | Upload PDF/PNG/JPEG; classify, extract fields, resolve, fill and download |
 | **Creatives** | Clearance posters and transit notices rendered with Pillow; web image search |
-| **Themes** | Six four-hue palettes: 3 frosted-glass and 3 flat; Soft/Crisp contrast |
+| **Themes** | Six light four-hue palettes: 3 subtly tinted and 3 flat; Soft/Crisp contrast |
 | **Assistant** | Role-aware Q&A with deterministic fallback and optional local LLM |
 | **AI connector** | Off / OpenAI-compatible endpoint / GGUF via llama-server, with number grounding |
 | **Integration** | CLI, FastAPI control plane, JSONL journal, Prometheus metrics |
@@ -153,9 +154,11 @@ curl http://localhost:8501/_stcore/health   # -> ok
 
 ![Workspace screenshot](docs/user-guide/screenshots/12-approvals.jpeg)
 
-The top-right icon rail is the primary navigation. Hover an icon to see its name; the
-active icon is filled with the current theme accent. The Theme pill sits beside it.
-The sidebar holds the Assistant, Configuration, About and Sign out.
+The console uses a light, flat enterprise layout: white surfaces, a single restrained
+accent and system sans-serif type. The top-right icon rail is the primary navigation —
+hover an icon to see its name; the active icon is filled with the current theme accent.
+The Theme pill sits beside it. The sidebar holds the Assistant, Configuration, About
+and Sign out.
 
 | Workspace | What it does |
 |---|---|
@@ -395,7 +398,7 @@ msm/
 ├── deploy_agent/           LangChain Deep Agents deployment automation
 ├── data/                   Grocery catalogue and image cache
 ├── docs/                   draw.io diagrams, user guide, developer doc, write-up
-├── tests/                  293 offline, deterministic tests
+├── tests/                  302 offline, deterministic tests
 ├── Dockerfile / docker-compose.yml / .dockerignore
 ├── AGENTS.md               Agent operating rules for this repo
 ├── LICENSE                 MIT
@@ -479,16 +482,17 @@ can enable **All assignees**.
 
 ## Theme system
 
-`theme.py` defines six palettes, each with four distinct hues:
+`theme.py` defines six light enterprise palettes, each with four distinct hues:
 
 | Material | Themes |
 |---|---|
-| **Glass** | Obsidian Gold (default), Midnight Sapphire, Emerald Ledger |
+| **Glass** | Slate & Blue (default), Sapphire Blue, Emerald Ledger |
 | **Flat** | Terracotta Atelier, Rose Quartz, Graphite & Silver |
 
-Each theme exposes surface, text, accent and glass tokens as CSS variables injected after
-the base stylesheet. Soft and Crisp contrast levels are available in the picker. Switching
-themes never rebuilds widgets; posters and domain output keep their own branded palettes.
+Each theme exposes surface, text, accent and material tokens as CSS variables injected
+after the base stylesheet. The default is Slate & Blue; the three glass skins carry only
+a faint tint. Soft and Crisp contrast levels are available in the picker. Switching themes
+never rebuilds widgets; posters and domain output keep their own branded palettes.
 
 ![Glass theme](docs/user-guide/screenshots/03-theme-glass.jpeg)
 ![Flat theme](docs/user-guide/screenshots/04-theme-flat.jpeg)
@@ -616,7 +620,7 @@ No tool pushes to a remote. See [`deploy_agent/README.md`](deploy_agent/README.m
 .venv/bin/python -m pytest -q
 ```
 
-- **293 tests**, fully offline and deterministic.
+- **302 tests**, fully offline and deterministic.
 - Coverage includes UI flows, role gates, themes, event bus, rules, agents, documents,
   posters, notices, mail, task extraction, chat connector and deployment tools.
 
