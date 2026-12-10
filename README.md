@@ -179,12 +179,13 @@ A full walkthrough with screenshots is in [`docs/user-guide/MSM_User_Guide.pdf`]
 
 ## Architecture
 
-This diagram is functional: every edge says **what changes the data** (free text →
-typed events → proposals → approvals → folded read models → dashboards, PDFs and
-posters), and each numbered stage names the **module that owns it**, so you always
-know which file to open. The approval stage is shown as its own gate because that is
-where the system refuses to run unattended: no side effect reaches the bus without a
-human decision.
+Two orchestrators share one domain: v1's typed event bus (diagrammed below) and v2's
+LangGraph `StateGraph`s ([Version 2 graph](#version-2-graph)). This diagram is
+functional: every edge says **what changes the data** (free text → typed events →
+proposals → approvals → folded read models → dashboards, PDFs and posters), and each
+numbered stage names the **module that owns it**, so you always know which file to
+open. The approval stage is shown as its own gate because that is where the system
+refuses to run unattended: no side effect reaches the bus without a human decision.
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif","fontSize":"13px","primaryColor":"#eef2ff","primaryTextColor":"#0f172a","primaryBorderColor":"#818cf8","lineColor":"#94a3b8","clusterBkg":"#f8fafc","clusterBorder":"#e2e8f0","edgeLabelBackground":"#ffffff","titleColor":"#334155"},"flowchart":{"curve":"basis","nodeSpacing":30,"rankSpacing":40,"padding":8,"useMaxWidth":true}}}%%
@@ -286,6 +287,31 @@ flowchart TB
     class DOC,POST,CHAN,MAIL,REL out
 ```
 
+### Version 2 graph
+
+The v2 framework replaces the bus with one typed notebook (`EcomopsState`) and a
+parent `StateGraph`. Because every subgraph shares that schema, subgraphs compose
+as nodes without adapters:
+
+```mermaid
+flowchart LR
+    START(["START"]) --> CHOOSE{"workflow"}
+    CHOOSE -->|customer| CUSTOMER["customer<br/>intent → catalogue match → clarification loop"]
+    CHOOSE -->|overstock| STOCK["prepare_overstock"]
+    CHOOSE -->|document| DOCS["documents<br/>extract → resolve → ask → fill"]
+    CHOOSE -->|exception| TRANSIT
+    CUSTOMER -->|purchase| CLEARANCE["clearance<br/>strategy → propose → approve → execute"]
+    CUSTOMER -->|return| RETURNS["returns<br/>assess → propose → approve → refund / replace"]
+    STOCK --> CLEARANCE
+    CLEARANCE --> TRANSIT["transit<br/>route → propose → approve → shipment"]
+    TRANSIT --> END(["END"])
+    RETURNS --> END
+    DOCS --> END
+```
+
+Read [`src/ecomops_v2/README.md`](src/ecomops_v2/README.md) for the state → graph →
+interrupt → checkpoint mental model and a full v1-to-v2 concept map.
+
 Points worth knowing, because each one exists for a reason that is easy to
 re-break:
 
@@ -307,6 +333,12 @@ re-break:
 - **The deploy agent commits, never pushes.** Its mutating tools need the exact
   phrase `DEPLOY-MSM`, and no tool in `deploy_agent/` has a remote-push
   implementation.
+- **In v2 the notebook replaces the bus.** Nodes return only what they changed;
+  reducers append events/actions and upsert keyed proposals. No agent holds a
+  private `_pending` dict.
+- **In v2 an `interrupt()` is the approval gate.** The graph checkpoints itself;
+  `Command(resume=...)` replays the node and executes the effect. The same
+  mechanism asks the operator for missing document fields.
 
 ### Full system diagram (draw.io)
 
@@ -343,6 +375,22 @@ Every event carries `correlation_id` and `causation_id`, so the Event trace work
 can reconstruct the full chain — request → proposal → approval → effect — without a
 relational database.
 
+**In v2** the same handshake is a single checkpointed node:
+
+```text
+run_customer_request(thread_id)
+    │  propose_node → state["proposals"] (status: pending)
+    ▼
+make_approval_node → interrupt(payload)
+    │  graph pauses; MemorySaver checkpoints the whole notebook
+    ├── Command(resume={"granted": true,  "decided_by": "md@msm.local"}) → executor → state["actions"]
+    └── Command(resume={"granted": false, ...}) → rejected proposal + error, no effect
+```
+
+`V2System.interrupts(thread_id)` shows paused gates and `V2System.resume(...)`
+continues from the checkpoint. Document questions use the identical mechanism with
+`type="document-questions"`. `approval_mode="auto"` skips the pause for demos/tests.
+
 ### Diagram sources
 
 All diagrams are authored in [draw.io / diagrams.net](https://app.diagrams.net/) and
@@ -353,6 +401,10 @@ committed as editable `.drawio` files next to their PNG exports:
 | Full system architecture | [`msm-architecture.drawio`](docs/architecture/msm-architecture.drawio) | [`msm-architecture.png`](docs/architecture/msm-architecture.png) |
 | Chat model connector | [`msm-chat-connector.drawio`](docs/architecture/msm-chat-connector.drawio) | [`msm-chat-connector.png`](docs/architecture/msm-chat-connector.png) |
 | Functional / structural views | [`ecomops-architecture.drawio`](docs/architecture/ecomops-architecture.drawio) | [`ecomops-architecture.pdf`](docs/architecture/ecomops-architecture.pdf) |
+| Version 2 graph | Mermaid in [Architecture](#version-2-graph) above | Rendered inline by GitHub |
+
+The v1 diagrams above are the draw.io sources. The v2 graph is authored as Mermaid in
+this README, so it stays in sync with the code without an export step.
 
 `msm-architecture-graph.json` is the deterministic graph source (nodes + edges) used to
 regenerate the main diagram:
@@ -395,6 +447,14 @@ msm/
 │   ├── webimages.py        Web image search and cache
 │   ├── promotion.py        Dispatch channels and reports
 │   └── api.py / cli.py     HTTP control plane and CLI
+├── src/ecomops_v2/         Parallel LangGraph implementation (v1 untouched)
+│   ├── state.py            EcomopsState + reducers ← start here
+│   ├── system.py           V2System composition root + public API
+│   ├── config.py           V2Config execution knobs
+│   ├── cli.py              ecomops-v2 demo / customer / document CLI
+│   ├── graphs/             approval, customer, clearance, transit, returns,
+│   │                       documents, operations (top-level graph)
+│   └── README.md           state → graph → interrupt → checkpoint guide
 ├── deploy_agent/           LangChain Deep Agents deployment automation
 ├── data/                   Grocery catalogue and image cache
 ├── docs/                   draw.io diagrams, user guide, developer doc, write-up
@@ -422,6 +482,13 @@ There is **no relational database**. The system uses:
 | Image cache | Disk | Downloaded web images |
 | Document workdirs | `tempfile.mkdtemp()` | Uploaded and filled files (0700) |
 | Task state | Derived | Fold of `TaskExtracted` + `TaskStatusChanged` |
+| v2 notebook | `EcomopsState` (v2) | Typed dict: intent, items, demand, proposals, actions, shipment, doc job |
+| v2 memory | `MemorySaver` checkpointer | Paused interrupts, approvals and document answers keyed by `thread_id` |
+
+The v1 bus and the v2 notebook are independent stores; v2 reuses the same inventory,
+rules and PDF pipeline but does not write to the v1 journal unless you mirror events
+explicitly. `EcomopsState` keeps Pydantic jobs as JSON (`model_dump(mode="json")`) so
+every checkpoint stays serializable.
 
 Core schemas are Pydantic v2 models. `Event` enforces `extra="forbid"`; `event_classes()`
 auto-registers new event types for the journal and API. See the developer document for
@@ -446,6 +513,11 @@ write_advert_copy       write_transit_copy
 (`mlx-community/Qwen3-4B-4bit`) and falls back to rules on any failure. Embeddings use
 `all-MiniLM-L6-v2` when `sentence-transformers` is installed, otherwise token overlap.
 
+**Version 2 reuses all of it unchanged.** The same eight rule tasks back the v2 nodes
+(`capture_intent`, `develop_clearance_strategy`, `plan_route`, `resolve_exception`,
+`assess_return`, …). Because v2 nodes are synchronous, `graphs/_shared.py` bridges the
+async `LLM.complete` with `await_sync`; v2 never needs a LangChain chat model.
+
 ### Chat connector
 
 ![Chat connector — editable draw.io source in docs/architecture](docs/architecture/msm-chat-connector.png)
@@ -462,7 +534,9 @@ The assistant builds a compact JSON snapshot, sends it with the question, and re
 answers containing numbers absent from the snapshot — preventing invented figures.
 
 Configure in **Configuration → Chat model** or with environment variables. Press
-**Test chat model** to verify the endpoint before use.
+**Test chat model** to verify the endpoint before use. Version 2 has no separate
+connector: `V2System` wraps the same `EcomopsSystem`, so the assistant and its number
+grounding behave identically in both versions.
 
 ---
 
@@ -477,6 +551,11 @@ Both sources publish `EmailReceived` or `FormReceived`. The `TaskExtractionAgent
 deterministic `extract_tasks` rule (or optional model) and emits `TaskExtracted` events.
 Status changes append `TaskStatusChanged`; the dashboard folds current state. Managers
 can enable **All assignees**.
+
+This workspace and the IMAP reader are v1 features; v2 adds no separate mail/tasks
+graph. In v2, free text enters through `run_customer_request` (intent, demand and
+approvals); the only human-question loop is the clarification node and the document
+ask loop.
 
 ---
 
@@ -497,6 +576,13 @@ never rebuilds widgets; posters and domain output keep their own branded palette
 ![Glass theme](docs/user-guide/screenshots/03-theme-glass.jpeg)
 ![Flat theme](docs/user-guide/screenshots/04-theme-flat.jpeg)
 
+The console itself is a flat, light enterprise layout: white surfaces, 1px hairlines,
+8px radii, a single accent and system sans-serif type. `.streamlit/config.toml` sets a
+light Streamlit base with a matching blue primary so built-in widgets follow the
+palette; the six themes then swap only CSS variables. No gradients, glass blur or
+3D controls remain in the console chrome — posters and printed documents keep their
+own brand colours.
+
 ---
 
 ## Document intake
@@ -513,6 +599,12 @@ Attach a PDF, PNG or JPEG in the assistant composer:
 The audit trail records `DocumentUploaded → DocumentFieldsResolved → DocumentFilled`
 with metadata only — never document bytes.
 
+**In v2** the same pipeline runs as the `documents` subgraph: `open_document →
+ask_or_fill → [ask_operator → apply_and_resolve]* → fill`. `DocJob` and `ExtractedDoc`
+are stored in the notebook as JSON and rebuilt per node, and the operator's answers
+are delivered by `interrupt()`/`Command(resume=...)` under a `thread_id`. Run one with
+`.venv/bin/python -m ecomops_v2.cli document path/to/file.pdf`.
+
 ---
 
 ## Posters and promotions
@@ -521,6 +613,10 @@ with metadata only — never document bytes.
 - **Transit notice**: pick a routed shipment, confirm details, render a poster and send it to that customer through a chosen channel.
 - Rendering is Pillow-based with fixed branded colours, independent of the console theme.
 - Dispatch results are published as `PromotionPublished` / `TransitNoticeSent` events.
+
+These output surfaces are v1 features. Version 2 reuses `advert.py`, `promotion.py`
+and the same brand constants from its domain object, but the v2 graphs do not yet
+render posters or dispatch channels; they end at the approved shipment/refund/document.
 
 ---
 
@@ -546,6 +642,21 @@ The API uses `SessionCodec` bearer tokens, role guards, and endpoints for reques
 stock, exceptions, returns, approvals, documents, events, finance and metrics. Every
 command accepts `--journal PATH` for durable event replay.
 
+### Version 2 CLI
+
+```bash
+.venv/bin/python -m ecomops_v2.cli demo --auto
+.venv/bin/python -m ecomops_v2.cli customer --no-auto
+.venv/bin/python -m ecomops_v2.cli customer --request "3 olive oil to Berlin" --auto
+.venv/bin/python -m ecomops_v2.cli document tests/fixtures/documents/purchase_order.pdf
+# or the installed console script:
+.venv/bin/ecomops-v2 demo --auto
+```
+
+`--request` is an option, not a positional argument. With `--no-auto` the CLI prints
+each interrupt and resumes it for you. There is no v2 HTTP server; drive v2 from the
+CLI or import `V2System` (`invoke`, `stream`, `resume`, `state`, `interrupts`).
+
 ---
 
 ## Deployment
@@ -558,7 +669,10 @@ curl http://localhost:8501/_stcore/health
 ```
 
 The image uses Python 3.14 slim, installs poppler for document intake, and serves the
-console on port 8501 with a healthcheck.
+console on port 8501 with a healthcheck. Both packages (`ecomops` and `ecomops_v2`)
+are installed in the image; v2 is a CLI/Python framework and does not start a server.
+`MemorySaver` keeps checkpoints in-process — inject a different checkpointer into
+`V2System(checkpointer=...)` for jobs that must survive a process restart.
 
 ### Deep Agents deployment agent
 
@@ -611,6 +725,22 @@ No tool pushes to a remote. See [`deploy_agent/README.md`](deploy_agent/README.m
 | `ECOMOPS_DEEPAGENTS_*` | local llama-server | Deployment agent model/key |
 | `ECOMOPS_WEB_IMAGES` | `on` | Enable web image search |
 
+### Version 2 settings
+
+`V2Config` is a frozen dataclass passed to `V2System(config=...)` — these are Python
+arguments, not environment variables:
+
+| Field | Default | Purpose |
+|---|---|---|
+| `match_threshold` | `0.25` | Minimum catalogue similarity for intent items |
+| `max_clarification_rounds` | `3` | Bounds the customer clarification loop |
+| `max_document_rounds` | `5` | Bounds the document question loop |
+| `max_questions` | `5` | Questions shown per document interrupt |
+| `recursion_limit` | `80` | LangGraph step budget per invoke/stream |
+| `checkpointer` | `"memory"` | `"memory"` for `MemorySaver`, `"null"` for none |
+| `sqlite_path` | `ecomops_v2.db` | Reserved for a future `SqliteSaver` |
+| `approval_mode` | `"interrupt"` | `"interrupt"` = human gates; `"auto"` = approve all |
+
 ---
 
 ## Testing
@@ -622,7 +752,8 @@ No tool pushes to a remote. See [`deploy_agent/README.md`](deploy_agent/README.m
 
 - **302 tests**, fully offline and deterministic.
 - Coverage includes UI flows, role gates, themes, event bus, rules, agents, documents,
-  posters, notices, mail, task extraction, chat connector and deployment tools.
+  posters, notices, mail, task extraction, chat connector, deployment tools and the
+  v2 LangGraph state reducers, subgraphs, interrupt/resume and document ask loop.
 
 ---
 
