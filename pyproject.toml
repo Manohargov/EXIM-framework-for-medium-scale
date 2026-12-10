@@ -18,6 +18,8 @@ api = ["fastapi>=0.115", "uvicorn>=0.30"]
 docs = ["pillow>=10"]
 # Optional natural-language assistant (OpenAI-compatible endpoint, e.g. Lemonade).
 chat = ["langchain-core>=0.3", "langchain-openai>=0.2"]
+# v2: the same domain orchestrated with LangGraph (parallel package, v1 untouched)
+langgraph = ["langgraph>=0.2", "langchain-core>=0.3"]
 dev = [
     "pytest>=8.0",
     "pytest-asyncio>=0.24",
@@ -25,17 +27,19 @@ dev = [
     "fastapi>=0.115",
     "uvicorn>=0.30",
     "httpx2>=2.0",
+    "deepagents>=0.3",
 ]
 
 [project.scripts]
 ecomops = "ecomops.cli:app"
+ecomops-v2 = "ecomops_v2.cli:app"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/ecomops"]
+packages = ["src/ecomops", "src/ecomops_v2"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

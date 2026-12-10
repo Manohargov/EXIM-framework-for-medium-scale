@@ -22,6 +22,7 @@
 ## Table of contents
 
 - [What this is](#what-this-is)
+- [Version 2 — LangGraph framework](#version-2--langgraph-framework)
 - [Feature highlights](#feature-highlights)
 - [Quick start](#quick-start)
 - [Application tour](#application-tour)
@@ -66,6 +67,27 @@ optional FastAPI service all share the same `EcomopsSystem` composition root.
 | **Human control** | Every side effect starts as `ActionProposed` and waits for approval |
 | **Runnable anywhere** | Local Streamlit server, Docker container, or FastAPI service |
 | **Extensible** | Add an event, rule, agent, channel or theme without touching the domain core |
+
+---
+
+## Version 2 — LangGraph framework
+
+A **parallel v2** lives in `src/ecomops_v2/`. It keeps the same domain (LLM rules,
+catalogue, document extraction/fill, auth) but replaces the hand-written event-bus
+orchestration with LangGraph `StateGraph`s: typed state, conditional edges, loops,
+`interrupt()`-based human approvals and a checkpointer.
+
+The original v1 code is untouched — both versions coexist and all tests pass.
+
+```bash
+.venv/bin/python -m ecomops_v2.cli demo --auto       # whole app on auto-approve
+.venv/bin/python -m ecomops_v2.cli customer --no-auto # pause at every approval gate
+.venv/bin/python -m pytest -q tests/test_v2.py
+```
+
+Start with [`src/ecomops_v2/README.md`](src/ecomops_v2/README.md): it explains
+state → graph → interrupt → checkpoint using this codebase, and maps every v1
+concept to its v2 equivalent.
 
 ---
 
