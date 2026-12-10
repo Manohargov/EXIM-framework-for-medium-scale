@@ -344,10 +344,12 @@ re-break:
 
 ![Complete architecture — editable draw.io source in docs/architecture](docs/architecture/msm-architecture.png)
 
-*The same system as a drawn layout — entry points, coordination core, domain agents,
-storage and the release pipeline to GitHub. Exported from the editable draw.io file
-described in [Diagram sources](#diagram-sources) — **click the image for the
-full-resolution view**.*
+*A layered view of the same system: entry surfaces on the left, the two orchestration
+lanes in the middle (green = v2 LangGraph, blue = v1 event bus), the shared domain
+below them and storage/release on the right. The layout is regenerated from
+`msm-architecture-graph.json` with Graphviz; the editable `.drawio` and this PNG are
+both committed. **Click the image for the full-resolution view** — see
+[Diagram sources](#diagram-sources) for the sources.*
 
 ### Event lifecycle
 
@@ -412,9 +414,10 @@ regenerate the main diagram:
 ```bash
 cd docs/architecture
 # lay out nodes/edges into an editable .drawio (drawio-skill autolayout script)
-python3 autolayout.py msm-architecture-graph.json -o msm-architecture.drawio
+python3 autolayout.py msm-architecture-graph.json --tune -o msm-architecture.drawio
 # export a 2x PNG for the README and PDFs
 drawio -x -f png -e -s 2 -o msm-architecture.png msm-architecture.drawio
+python3 repair_png.py msm-architecture.png
 ```
 
 Open any `.drawio` file in draw.io desktop or <https://app.diagrams.net/> to edit;
