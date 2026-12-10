@@ -9,7 +9,7 @@
 [![Python](https://img.shields.io/badge/python-3.14-3776ab.svg)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/streamlit-1.67-ff4b4b.svg)](https://streamlit.io/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-optional-009688.svg)](#cli-and-http-api)
-[![Tests](https://img.shields.io/badge/tests-293%20passed-2ea44f.svg)](#testing)
+[![Tests](https://img.shields.io/badge/tests-302%20passed-2ea44f.svg)](#testing)
 [![Lint](https://img.shields.io/badge/ruff-clean-2ea44f.svg)](#testing)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](#license)
 [![Docs](https://img.shields.io/badge/docs-3%20PDFs-orange.svg)](#documentation)
@@ -398,7 +398,7 @@ msm/
 ├── deploy_agent/           LangChain Deep Agents deployment automation
 ├── data/                   Grocery catalogue and image cache
 ├── docs/                   draw.io diagrams, user guide, developer doc, write-up
-├── tests/                  293 offline, deterministic tests
+├── tests/                  302 offline, deterministic tests
 ├── Dockerfile / docker-compose.yml / .dockerignore
 ├── AGENTS.md               Agent operating rules for this repo
 ├── LICENSE                 MIT
@@ -620,7 +620,7 @@ No tool pushes to a remote. See [`deploy_agent/README.md`](deploy_agent/README.m
 .venv/bin/python -m pytest -q
 ```
 
-- **293 tests**, fully offline and deterministic.
+- **302 tests**, fully offline and deterministic.
 - Coverage includes UI flows, role gates, themes, event bus, rules, agents, documents,
   posters, notices, mail, task extraction, chat connector and deployment tools.
 
